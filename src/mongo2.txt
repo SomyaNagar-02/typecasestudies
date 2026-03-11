@@ -1,0 +1,36 @@
+use fastbiteDB;
+
+db.menu.insertOne({
+  name: "Tofu Buddha Bowl",
+  cuisine: "Asian",
+  price: 9.50,
+  tags: ["vegan", "gluten-free"],
+  available: true
+});
+
+db.menu.find(
+  {
+    available: true,
+    tags: "vegan",
+    price: { $lt: 12 }
+  },
+  {
+    _id: 0,
+    name: 1,
+    price: 1
+  }
+);
+
+
+db.menu.updateOne(
+  { name: "Tofu Buddha Bowl" },
+  {
+    $set: { price: 10.00 },
+    $push: { tags: "popular" } 
+  }
+);
+
+
+db.menu.deleteOne({
+  name: "Old Special Soup"
+});

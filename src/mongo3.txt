@@ -1,0 +1,49 @@
+const session = db.getMongo().startSession();
+session.startTransaction();
+
+try {
+  const amount = 100; 
+  const senderId = ObjectId("SENDER_ID");
+  const recipientId = ObjectId("RECIPIENT_ID");
+  const originalTxId = ObjectId("ORIGINAL_TRANSACTION_ID");
+
+
+  db.users.updateOne(
+    { _id: senderId },
+    { $inc: { balance: amount } },
+    { session }
+  );
+
+  db.users.updateOne(
+    { _id: recipientId },
+    { $inc: { balance: -amount } },
+    { session }
+  );
+
+  db.transactions.updateOne(
+    { _id: originalTxId },
+    { $set: { status: "refunded" } },
+    { session }
+  );
+
+  db.transactions.insertOne(
+    {
+      from: recipientId,
+      to: senderId,
+      amount: amount,
+      date: new Date(),
+      status: "refund"
+    },
+    { session }
+  );
+
+  session.commitTransaction();
+
+} catch (error) {
+
+  session.abortTransaction();
+  throw error;
+
+} finally {
+  session.endSession();
+}
